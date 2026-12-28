@@ -261,6 +261,32 @@ public final class Bitmask implements Serializable {
 		}
 	}
 
+	/**
+	 * Returns the number of overlapping 'pixels', i.e. the number of positions
+	 * where both this mask and {@code b} have a set bit. The overlap tests
+	 * uses the same offsets as {@link #overlaps(Bitmask, int, int)}: {@code b}
+	 * is positioned at ({@code xoffset}, {@code yoffset}) relative to this mask.
+	 * Returns 0 when the bounding rectangles do not overlap.
+	 */
+	public int overlapArea(final Bitmask b, final int xoffset, final int yoffset) {
+		if (!overlapsBoundingRectangleOf(b, xoffset, yoffset)) {
+			return 0;
+		}
+		final int xStart = Math.max(0, xoffset);
+		final int xEnd = Math.min(w, xoffset + b.w);
+		final int yStart = Math.max(0, yoffset);
+		final int yEnd = Math.min(h, yoffset + b.h);
+		int count = 0;
+		for (int y = yStart; y < yEnd; y++) {
+			for (int x = xStart; x < xEnd; x++) {
+				if (getBit(x, y) && b.getBit(x - xoffset, y - yoffset)) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
 	/*
 	 * Like Bitmask_overlap(), but will also give a point of intersection. x and
 	 * y are given in the coordinates of mask a, and are untouched if there is

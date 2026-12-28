@@ -223,6 +223,84 @@ public class BitmaskTest {
     }
 
     @Test
+    void testOverlapAreaIdenticalFilled() {
+        final Bitmask bitMask1 = new Bitmask(3, 3);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(3, 3);
+        bitMask2.fill();
+        assertEquals(9, bitMask1.overlapArea(bitMask2, 0, 0));
+    }
+
+    @Test
+    void testOverlapAreaPositiveOffsets() {
+        final Bitmask bitMask1 = new Bitmask(3, 3);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(3, 3);
+        bitMask2.fill();
+        assertEquals(6, bitMask1.overlapArea(bitMask2, 1, 0));
+        assertEquals(6, bitMask1.overlapArea(bitMask2, 0, 1));
+        assertEquals(4, bitMask1.overlapArea(bitMask2, 1, 1));
+    }
+
+    @Test
+    void testOverlapAreaNegativeOffsets() {
+        final Bitmask bitMask1 = new Bitmask(3, 3);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(3, 3);
+        bitMask2.fill();
+        assertEquals(6, bitMask1.overlapArea(bitMask2, -1, 0));
+        assertEquals(6, bitMask1.overlapArea(bitMask2, 0, -1));
+        assertEquals(4, bitMask1.overlapArea(bitMask2, -1, -1));
+        assertEquals(1, bitMask1.overlapArea(bitMask2, -2, -2));
+    }
+
+    @Test
+    void testOverlapAreaNoOverlapAndEmpty() {
+        final Bitmask bitMask1 = new Bitmask(3, 3);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(3, 3);
+        bitMask2.fill();
+        assertEquals(0, bitMask1.overlapArea(bitMask2, 3, 0));
+        assertEquals(0, bitMask1.overlapArea(bitMask2, -3, 0));
+        assertEquals(0, bitMask1.overlapArea(bitMask2, 0, 3));
+        assertEquals(0, bitMask1.overlapArea(bitMask2, 0, -3));
+        assertEquals(0, new Bitmask(3, 3).overlapArea(bitMask2, 0, 0));
+    }
+
+    @Test
+    void testOverlapAreaSparse() {
+        final Bitmask bitMask1 = new Bitmask(3, 3);
+        bitMask1.setBit(0, 0);
+        final Bitmask bitMask2 = new Bitmask(3, 3);
+        bitMask2.setBit(0, 0);
+        assertEquals(1, bitMask1.overlapArea(bitMask2, 0, 0));
+        assertEquals(0, bitMask1.overlapArea(bitMask2, 1, 1));
+        assertEquals(0, bitMask1.overlapArea(bitMask2, 1, 0));
+    }
+
+    @Test
+    void testOverlapAreaAcrossStripeBoundary() {
+        final Bitmask bitMask1 = new Bitmask(70, 2);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(70, 2);
+        bitMask2.fill();
+        assertEquals(14, bitMask1.overlapArea(bitMask2, 63, 0));
+        assertEquals(12, bitMask1.overlapArea(bitMask2, 64, 0));
+        assertEquals(5, bitMask1.overlapArea(bitMask2, 65, 1));
+        assertEquals(12, bitMask1.overlapArea(bitMask2, -64, 0));
+    }
+
+    @Test
+    void testOverlapAreaIsSymmetric() {
+        final Bitmask bitMask1 = new Bitmask(5, 4);
+        bitMask1.fill();
+        final Bitmask bitMask2 = new Bitmask(3, 2);
+        bitMask2.fill();
+        assertEquals(bitMask1.overlapArea(bitMask2, 2, 1), bitMask2.overlapArea(bitMask1, -2, -1));
+        assertEquals(bitMask1.overlapArea(bitMask2, -1, 1), bitMask2.overlapArea(bitMask1, 1, -1));
+    }
+
+    @Test
     void sillyBenchmark() {
         final Bitmask bitMask1 = makeOnOffPatternBitmask(100, 100);
         final Bitmask bitMask2 = makeOnOffPatternBitmask(100, 100);
