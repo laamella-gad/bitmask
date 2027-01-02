@@ -2,6 +2,8 @@ package com.laamella.bitmask;
 
 import org.junit.jupiter.api.Test;
 
+import java.awt.Point;
+
 import static com.laamella.bitmask.Tools.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -301,6 +303,63 @@ public class BitmaskTest {
         final Bitmask b = new Bitmask(3, 3);
         b.setBit(0, 1);
         assertEquals(1, a.overlapArea(b, 1, -1));
+    }
+
+    @Test
+    void overlapPosWhenStripesDoNotLineUpAndBReachesLastStripe() {
+        // At xoffset 3: in the first stripe of a, across a stripe boundary, and in the last stripe of a
+        assertEquals(new Point(5, 1), overlapPosOfSingleBits(130, 130, 5, 1, 2, 1, 3, 0));
+        assertEquals(new Point(66, 1), overlapPosOfSingleBits(130, 130, 66, 1, 63, 1, 3, 0));
+        assertEquals(new Point(129, 1), overlapPosOfSingleBits(130, 130, 129, 1, 126, 1, 3, 0));
+        assertEquals(new Point(131, 1), overlapPosOfSingleBits(140, 130, 131, 1, 128, 1, 3, 0));
+        assertNull(overlapPosOfSingleBits(130, 130, 66, 1, 62, 1, 3, 0));
+        assertNull(overlapPosOfSingleBits(130, 130, 70, 1, 63, 1, 3, 0));
+    }
+
+    @Test
+    void overlapPosWhenStripesDoNotLineUpAndBEndsBeforeLastStripe() {
+        assertEquals(new Point(60, 1), overlapPosOfSingleBits(200, 10, 60, 1, 0, 1, 60, 0));
+        assertEquals(new Point(69, 1), overlapPosOfSingleBits(200, 10, 69, 1, 9, 1, 60, 0));
+        assertNull(overlapPosOfSingleBits(200, 10, 69, 1, 8, 1, 60, 0));
+    }
+
+    @Test
+    void overlapPosWhenStripesLineUp() {
+        assertEquals(new Point(66, 1), overlapPosOfSingleBits(130, 70, 66, 1, 2, 1, 64, 0));
+        assertEquals(new Point(129, 1), overlapPosOfSingleBits(130, 70, 129, 1, 65, 1, 64, 0));
+        assertNull(overlapPosOfSingleBits(130, 70, 129, 1, 64, 1, 64, 0));
+    }
+
+    @Test
+    void overlapPosWithYOffset() {
+        assertEquals(new Point(1, 2), overlapPosOfSingleBits(3, 3, 1, 2, 0, 1, 1, 1));
+        assertEquals(new Point(1, 1), overlapPosOfSingleBits(3, 3, 1, 1, 0, 2, 1, -1));
+    }
+
+    @Test
+    void overlapPosWithNegativeXOffset() {
+        assertEquals(new Point(2, 1), overlapPosOfSingleBits(70, 70, 2, 1, 67, 2, -65, -1));
+        assertEquals(new Point(2, 2), overlapPosOfSingleBits(70, 70, 2, 2, 67, 1, -65, 1));
+        assertNull(overlapPosOfSingleBits(70, 70, 2, 1, 67, 2, -65, 0));
+    }
+
+    @Test
+    void overlapPosWhenMasksDoNotTouch() {
+        assertNull(overlapPosOfSingleBits(3, 3, 2, 2, 0, 0, 3, 0));
+        assertNull(overlapPosOfSingleBits(3, 3, 2, 2, 0, 0, 64, 0));
+        assertNull(overlapPosOfSingleBits(3, 3, 0, 0, 2, 2, -3, 0));
+        assertNull(overlapPosOfSingleBits(3, 3, 2, 2, 0, 0, 0, 3));
+        assertNull(overlapPosOfSingleBits(3, 3, 0, 0, 2, 2, 0, -3));
+    }
+
+    /** Calls overlapPos on two masks of height 3 that have one bit set each. */
+    private static Point overlapPosOfSingleBits(final int aWidth, final int bWidth, final int ax, final int ay,
+                                                final int bx, final int by, final int xoffset, final int yoffset) {
+        final Bitmask a = new Bitmask(aWidth, 3);
+        a.setBit(ax, ay);
+        final Bitmask b = new Bitmask(bWidth, 3);
+        b.setBit(bx, by);
+        return a.overlapPos(b, xoffset, yoffset);
     }
 
     @Test
