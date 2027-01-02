@@ -388,88 +388,86 @@ public final class Bitmask implements Serializable {
 	//	    }
 	//	}
 
-	/** Returns the number of overlapping 'pixels' */
-	//	public final int overlapArea(final Bitmask b, final int xoffset, final int yoffset) {
-	//	  const long *a_entry,*a_end, *b_entry, *ap,*bp;
-	//	  unsigned int shift,rshift,i,astripes,bstripes;
-	//	  unsigned int count = 0;
-	//
-	//	  if ((xoffset >= a->w) || (yoffset >= a->h) || (b->h + yoffset <= 0) || (b->w + xoffset <= 0)) 
-	//	      return 0;
-	//	  
-	//	  if (xoffset >= 0) 
-	//	    {
-	//	    swapentry:
-	//	      if (yoffset >= 0)
-	//		{
-	//		  a_entry = a->bits + a->h*(xoffset/Bitmask_W_LEN) + yoffset;
-	//		  a_end = a_entry + MIN(b->h,a->h - yoffset);
-	//		  b_entry = b->bits;
-	//		}
-	//	      else
-	//		{
-	//		  a_entry = a->bits + a->h*(xoffset/Bitmask_W_LEN);
-	//		  a_end = a_entry + MIN(b->h + yoffset,a->h);
-	//		  b_entry = b->bits - yoffset;
-	//		}
-	//	      shift = xoffset & Bitmask_W_MASK;
-	//	      if (shift)
-	//		{
-	//		  rshift = Bitmask_W_LEN - shift;
-	//		  astripes = (a->w - 1)/Bitmask_W_LEN - xoffset/Bitmask_W_LEN;
-	//		  bstripes = (b->w - 1)/Bitmask_W_LEN + 1;
-	//		  if (bstripes > astripes) /* zig-zag .. zig*/
-	//		    {
-	//		      for (i=0;i<astripes;i++)
-	//			{
-	//			  for (ap = a_entry,bp = b_entry;ap < a_end;ap++,bp++)
-	//			    count += bitcount(((*ap >> shift) | (*(ap + a->h) << rshift)) & *bp);
-	//			  a_entry += a->h;
-	//			  a_end += a->h;
-	//			  b_entry += b->h;
-	//			}
-	//		      for (ap = a_entry,bp = b_entry;ap < a_end;)
-	//			count += bitcount((*ap++ >> shift) & *bp++);
-	//		      return count;
-	//		    }
-	//		  else /* zig-zag */
-	//		    {
-	//		      for (i=0;i<bstripes;i++)
-	//			{
-	//			  for (ap = a_entry,bp = b_entry;ap < a_end;ap++,bp++)
-	//			    count += bitcount(((*ap >> shift) | (*(ap + a->h) << rshift)) & *bp);
-	//			  a_entry += a->h;
-	//			  a_end += a->h;
-	//			  b_entry += b->h;
-	//			}
-	//		      return count;
-	//		    }
-	//		}
-	//	      else /* xoffset is a multiple of the stripe width, and the above routines wont work */
-	//		{
-	//		  astripes = (MIN(b->w,a->w - xoffset) - 1)/Bitmask_W_LEN + 1;
-	//		  for (i=0;i<astripes;i++)
-	//		    {
-	//		      for (ap = a_entry,bp = b_entry;ap < a_end;)
-	//			count += bitcount(*ap++ & *bp++);
-	//
-	//		      a_entry += a->h;
-	//		      a_end += a->h;
-	//		      b_entry += b->h;
-	//		    }
-	//		  return count;
-	//		}
-	//	    }
-	//	  else  
-	//	    {
-	//	      const Bitmask *c = a;
-	//	      a = b;
-	//	      b = c;
-	//	      xoffset *= -1;
-	//	      yoffset *= -1;
-	//	      goto swapentry;
-	//	    }
-	//	}
+	/**
+	 * Returns the number of overlapping 'pixels'. The offsets work the same as
+	 * in {@link #overlaps(Bitmask, int, int)}.
+	 */
+	public int overlapArea(Bitmask b, int xoffset, int yoffset) {
+		Bitmask a = this;
+		int count = 0;
+
+		if (!overlapsBoundingRectangleOf(b, xoffset, yoffset)) {
+			return 0;
+		}
+
+		while (true) {
+			if (xoffset >= 0) {
+
+				long a_entry;
+				long a_end;
+				long b_entry;
+
+				if (yoffset >= 0) {
+					a_entry = a.h * (xoffset / BITMASK_W_LEN) + yoffset;
+					a_end = a_entry + Math.min(b.h, a.h - yoffset);
+					b_entry = 0;
+				} else {
+					a_entry = a.h * (xoffset / BITMASK_W_LEN);
+					a_end = a_entry + Math.min(b.h + yoffset, a.h);
+					b_entry = -yoffset;
+				}
+				final long shift = xoffset & BITMASK_W_MASK;
+				if (shift != 0) {
+					final long rshift = BITMASK_W_LEN - shift;
+					final long astripes = (a.w - 1) / BITMASK_W_LEN - xoffset / BITMASK_W_LEN;
+					final long bstripes = (b.w - 1) / BITMASK_W_LEN + 1;
+
+					if (bstripes > astripes) { /* zig-zag .. zig */
+						for (long i = 0; i < astripes; i++) {
+							for (long ap = a_entry, bp = b_entry; ap < a_end; ap++, bp++) {
+								count += Long.bitCount(((a.bits[(int) ap] >>> shift) | (a.bits[(int) (ap + a.h)] << rshift))
+										& b.bits[(int) bp]);
+							}
+							a_entry += a.h;
+							a_end += a.h;
+							b_entry += b.h;
+						}
+						for (long ap = a_entry, bp = b_entry; ap < a_end;) {
+							count += Long.bitCount((a.bits[(int) ap++] >>> shift) & b.bits[(int) bp++]);
+						}
+						return count;
+					}
+					// zig-zag
+					for (long i = 0; i < bstripes; i++) {
+						for (long ap = a_entry, bp = b_entry; ap < a_end; ap++, bp++) {
+							count += Long.bitCount(((a.bits[(int) ap] >>> shift) | (a.bits[(int) (ap + a.h)] << rshift))
+									& b.bits[(int) bp]);
+						}
+						a_entry += a.h;
+						a_end += a.h;
+						b_entry += b.h;
+					}
+					return count;
+				}
+				// xoffset is a multiple of the stripe width, and the above routines wont work
+				final long astripes = (Math.min(b.w, a.w - xoffset) - 1) / BITMASK_W_LEN + 1;
+				for (long i = 0; i < astripes; i++) {
+					for (long ap = a_entry, bp = b_entry; ap < a_end;) {
+						count += Long.bitCount(a.bits[(int) ap++] & b.bits[(int) bp++]);
+					}
+					a_entry += a.h;
+					a_end += a.h;
+					b_entry += b.h;
+				}
+				return count;
+			}
+			final Bitmask c = a;
+			a = b;
+			b = c;
+			xoffset *= -1;
+			yoffset *= -1;
+		}
+	}
 
 	/** Fills a mask with the overlap of two other masks. A bitwise AND. */
 	//	public final void overlapMask(final Bitmask b, final Bitmask c, final int xoffset, final int yoffset) {
