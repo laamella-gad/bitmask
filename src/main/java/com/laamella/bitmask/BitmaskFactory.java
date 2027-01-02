@@ -44,15 +44,13 @@ public final class BitmaskFactory {
 	public static Bitmask createBitmaskFromAlphaChannel(final BufferedImage image, final double threshold) {
 		final int intThreshold = (int) (threshold * 255);
 		final Bitmask bitmask = createEmptyBitmask(image.getWidth(), image.getHeight());
-		final Raster alphaRaster = image.getAlphaRaster();
-		if (alphaRaster == null) {
+		if (!image.getColorModel().hasAlpha()) {
 			throw new IllegalArgumentException("Image has no alpha channel");
 		}
-		final int[] pixelData = new int[1];
-		for (int x = 0; x < alphaRaster.getWidth(); x++) {
-			for (int y = 0; y < alphaRaster.getHeight(); y++) {
-				alphaRaster.getPixel(x, y, pixelData);
-				if (pixelData[0] > intThreshold) {
+		for (int x = 0; x < image.getWidth(); x++) {
+			for (int y = 0; y < image.getHeight(); y++) {
+				// getRGB always gives 8 bits of alpha, whatever the image uses.
+				if (image.getRGB(x, y) >>> 24 > intThreshold) {
 					bitmask.setBit(x, y);
 				}
 			}

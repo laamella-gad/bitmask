@@ -4,7 +4,13 @@ import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
+import java.awt.image.ComponentColorModel;
+import java.awt.image.DataBuffer;
+import java.awt.image.DirectColorModel;
+import java.awt.image.IndexColorModel;
 import java.io.IOException;
 
 import static com.laamella.bitmask.Tools.readStringResource;
@@ -43,6 +49,39 @@ public class BitmaskFactoryTest {
             return;
         }
         fail("");
+    }
+
+    @Test
+    void alphaOf16Bits() {
+        final ColorModel colorModel = new ComponentColorModel(ColorSpace.getInstance(ColorSpace.CS_sRGB), true, false,
+                Transparency.TRANSLUCENT, DataBuffer.TYPE_USHORT);
+        final BufferedImage image = createImage(colorModel, 3);
+        image.getRaster().setPixel(0, 0, new int[]{0, 0, 0, 655}); // 1%
+        image.getRaster().setPixel(1, 0, new int[]{0, 0, 0, 26214}); // 40%
+        image.getRaster().setPixel(2, 0, new int[]{0, 0, 0, 39321}); // 60%
+        assertEquals("..o\n", BitmaskFactory.createBitmaskFromAlphaChannel(image, 0.5).toString());
+    }
+
+    @Test
+    void alphaOf4Bits() {
+        final BufferedImage image = createImage(new DirectColorModel(16, 0x0f00, 0x00f0, 0x000f, 0xf000), 3);
+        image.getRaster().setPixel(0, 0, new int[]{0, 0, 0, 0});
+        image.getRaster().setPixel(1, 0, new int[]{0, 0, 0, 7});
+        image.getRaster().setPixel(2, 0, new int[]{0, 0, 0, 15});
+        assertEquals("..o\n", BitmaskFactory.createBitmaskFromAlphaChannel(image, 0.5).toString());
+    }
+
+    @Test
+    void alphaOfPaletteImage() {
+        final byte[] gray = {0, (byte) 255};
+        final int transparentIndex = 0;
+        final BufferedImage image = createImage(new IndexColorModel(8, 2, gray, gray, gray, transparentIndex), 3);
+        image.getRaster().setSample(1, 0, 0, 1);
+        assertEquals(".o.\n", BitmaskFactory.createBitmaskFromAlphaChannel(image, 0.5).toString());
+    }
+
+    private static BufferedImage createImage(final ColorModel colorModel, final int width) {
+        return new BufferedImage(colorModel, colorModel.createCompatibleWritableRaster(width, 1), false, null);
     }
 
     @Test
