@@ -130,4 +130,143 @@ public class BitmaskModifierTest {
         BitmaskModifier.convolve(a, b, o2, -1, -1);
         assertEquals("oo.\n.oo\n", o2.toString());
     }
+
+    @Test
+    void drawAndEraseWhenStripesDoNotLineUpAndBReachesLastStripe() {
+        assertDrawsAndErasesBit(130, 130, 2, 0, 3, 0);
+        assertDrawsAndErasesBit(130, 130, 63, 0, 3, 0);
+        assertDrawsAndErasesBit(130, 130, 64, 1, 3, 0);
+        assertDrawsAndErasesBit(130, 130, 126, 1, 3, 0);
+        assertDrawsAndErasesBit(300, 300, 190, 1, 3, 0);
+    }
+
+    @Test
+    void drawAndEraseWhenStripesDoNotLineUpAndBEndsBeforeLastStripe() {
+        assertDrawsAndErasesBit(200, 70, 0, 0, 60, 0);
+        assertDrawsAndErasesBit(200, 70, 9, 1, 60, 0);
+        assertDrawsAndErasesBit(200, 70, 63, 1, 60, 0);
+        assertDrawsAndErasesBit(200, 70, 64, 1, 60, 0);
+        assertDrawsAndErasesBit(200, 70, 69, 1, 60, 0);
+    }
+
+    @Test
+    void drawAndEraseWhenStripesLineUp() {
+        assertDrawsAndErasesBit(200, 130, 0, 0, 64, 0);
+        assertDrawsAndErasesBit(200, 130, 65, 1, 64, 0);
+        assertDrawsAndErasesBit(200, 130, 129, 1, 64, 0);
+        assertDrawsAndErasesBit(200, 10, 5, 1, 64, 0);
+        assertDrawsAndErasesBit(66, 200, 65, 1, 0, 0);
+    }
+
+    @Test
+    void drawAndEraseWithNegativeXOffsetWhenStripesDoNotLineUpAndAReachesLastStripe() {
+        assertDrawsAndErasesBit(130, 130, 5, 0, -3, 0);
+        assertDrawsAndErasesBit(130, 130, 63, 1, -3, 0);
+        assertDrawsAndErasesBit(130, 130, 66, 0, -3, 0);
+        assertDrawsAndErasesBit(130, 130, 67, 1, -3, 0);
+        assertDrawsAndErasesBit(130, 130, 129, 1, -3, 0);
+        assertDrawsAndErasesBit(192, 192, 191, 1, -3, 0);
+    }
+
+    @Test
+    void drawAndEraseWithNegativeXOffsetWhenStripesDoNotLineUpAndAEndsBeforeLastStripe() {
+        assertDrawsAndErasesBit(70, 200, 60, 0, -60, 0);
+        assertDrawsAndErasesBit(70, 200, 63, 1, -60, 0);
+        assertDrawsAndErasesBit(70, 200, 69, 1, -60, 0);
+        assertDrawsAndErasesBit(70, 200, 124, 1, -60, 0);
+        assertDrawsAndErasesBit(70, 200, 129, 1, -60, 0);
+    }
+
+    @Test
+    void drawAndEraseWithNegativeXOffsetWhenStripesLineUp() {
+        assertDrawsAndErasesBit(130, 200, 64, 0, -64, 0);
+        assertDrawsAndErasesBit(130, 200, 129, 1, -64, 0);
+        assertDrawsAndErasesBit(130, 200, 193, 1, -64, 0);
+        assertDrawsAndErasesBit(10, 200, 69, 1, -64, 0);
+        assertDrawsAndErasesBit(200, 130, 70, 1, -64, 0);
+    }
+
+    @Test
+    void drawAndEraseWithYOffset() {
+        for (final int xOffset : new int[]{3, 64}) {
+            assertDrawsAndErasesBit(200, 100, 5, 0, xOffset, 1);
+            assertDrawsAndErasesBit(200, 100, 5, 1, xOffset, -1);
+        }
+        for (final int xOffset : new int[]{-3, -64}) {
+            assertDrawsAndErasesBit(100, 200, 70, 0, xOffset, 1);
+            assertDrawsAndErasesBit(100, 200, 70, 1, xOffset, -1);
+        }
+    }
+
+    /**
+     * Masks are 2 high. Draws b, which has only the bit at (bx, by), on an
+     * empty mask, and erases it from a full one.
+     */
+    private static void assertDrawsAndErasesBit(final int aWidth, final int bWidth, final int bx, final int by,
+                                                final int xOffset, final int yOffset) {
+        final Bitmask b = new Bitmask(bWidth, 2);
+        b.setBit(bx, by);
+        final Bitmask expected = new Bitmask(aWidth, 2);
+        expected.setBit(bx + xOffset, by + yOffset);
+
+        final Bitmask drawn = new Bitmask(aWidth, 2);
+        BitmaskModifier.draw(drawn, b, xOffset, yOffset);
+        assertEquals(expected, drawn);
+
+        final Bitmask erased = new Bitmask(aWidth, 2);
+        erased.fill();
+        BitmaskModifier.erase(erased, b, xOffset, yOffset);
+        expected.invert();
+        assertEquals(expected, erased);
+    }
+
+    @Test
+    void drawAndEraseOnlyTheRowsOfB() {
+        final Bitmask b = new Bitmask(70, 2);
+        b.fill();
+        for (final int xOffset : new int[]{3, 0, -3}) {
+            final int columns = 70 - Math.abs(xOffset);
+            final Bitmask a = new Bitmask(70, 4);
+            BitmaskModifier.draw(a, b, xOffset, 1);
+            assertEquals(2 * columns, a.countBits());
+            a.fill();
+            BitmaskModifier.erase(a, b, xOffset, 1);
+            assertEquals(280 - 2 * columns, a.countBits());
+        }
+    }
+
+    @Test
+    void drawAndEraseWhenBSticksOutAboveAndBelow() {
+        final Bitmask b = new Bitmask(70, 4);
+        b.fill();
+        for (final int xOffset : new int[]{3, 64}) {
+            assertDrawnAndErasedBits(70, b, xOffset, 1);
+            assertDrawnAndErasedBits(140, b, xOffset, -1);
+            assertDrawnAndErasedBits(70, b, xOffset, -3);
+        }
+    }
+
+    private static void assertDrawnAndErasedBits(final int expected, final Bitmask b, final int xOffset, final int yOffset) {
+        final Bitmask a = new Bitmask(200, 2);
+        BitmaskModifier.draw(a, b, xOffset, yOffset);
+        assertEquals(expected, a.countBits());
+        a.fill();
+        BitmaskModifier.erase(a, b, xOffset, yOffset);
+        assertEquals(400 - expected, a.countBits());
+    }
+
+    @Test
+    void drawDoesNotSetBitsOutsideTheMask() {
+        final Bitmask b = new Bitmask(200, 2);
+        b.fill();
+        for (final int xOffset : new int[]{3, 0, -3, -64}) {
+            final Bitmask a = new Bitmask(66, 2);
+            BitmaskModifier.draw(a, b, xOffset, 0);
+            assertEquals(2 * (66 - Math.max(xOffset, 0)), a.countBits());
+        }
+        final Bitmask a = new Bitmask(66, 3);
+        BitmaskModifier.draw(a, b, 65, 1);
+        BitmaskModifier.draw(a, b, 65, -1);
+        assertEquals(3, a.countBits());
+    }
 }
