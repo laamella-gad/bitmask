@@ -41,6 +41,32 @@ public class BitmaskTest {
     }
 
     @Test
+    void sizesBelow1AreRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Bitmask(0, 3));
+        assertThrows(IllegalArgumentException.class, () -> new Bitmask(3, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Bitmask(-5, 3));
+        assertThrows(IllegalArgumentException.class, () -> new Bitmask(-200, 3));
+        assertThrows(IllegalArgumentException.class, () -> new Bitmask(-200, -3));
+    }
+
+    @Test
+    void coordinatesOutsideTheMaskAreRejected() {
+        assertCoordinatesAreRejected(new Bitmask(10, 1), 12, 0);
+        assertCoordinatesAreRejected(new Bitmask(10, 1), 10, 0);
+        assertCoordinatesAreRejected(new Bitmask(64, 1), -1, 0);
+        assertCoordinatesAreRejected(new Bitmask(100, 3), 0, 3);
+        assertCoordinatesAreRejected(new Bitmask(100, 3), 64, -1);
+        assertCoordinatesAreRejected(new Bitmask(10, 1), 0, 1);
+    }
+
+    private static void assertCoordinatesAreRejected(final Bitmask bitmask, final int x, final int y) {
+        assertThrows(IndexOutOfBoundsException.class, () -> bitmask.getBit(x, y));
+        assertThrows(IndexOutOfBoundsException.class, () -> bitmask.setBit(x, y));
+        assertThrows(IndexOutOfBoundsException.class, () -> bitmask.clearBit(x, y));
+        assertEquals(0, bitmask.countBits());
+    }
+
+    @Test
     void testGetSetBit1() {
         assertFalse(tenByTenBitmask.getBit(3, 6));
         tenByTenBitmask.setBit(3, 6);
