@@ -452,173 +452,158 @@ public final class Bitmask implements Serializable {
 		}
 	}
 
-	/** Fills a mask with the overlap of two other masks. A bitwise AND. */
-	//	public final void overlapMask(final Bitmask b, final Bitmask c, final int xoffset, final int yoffset) {
-	//	  const long *a_entry,*a_end, *ap;
-	//	  const long *b_entry, *b_end, *bp;
-	//	  long *c_entry, *c_end, *cp;
-	//	  int shift,rshift,i,astripes,bstripes;
-	//	  
-	//	  if ((xoffset >= a->w) || (yoffset >= a->h) || (yoffset <= - b->h)) 
-	//	      return;
-	//	  
-	//	  if (xoffset >= 0) 
-	//	    {
-	//	      if (yoffset >= 0)
-	//		{
-	//		  a_entry = a->bits + a->h*(xoffset/Bitmask_W_LEN) + yoffset;
-	//		  c_entry = c->bits + c->h*(xoffset/Bitmask_W_LEN) + yoffset;
-	//		  a_end = a_entry + MIN(b->h,a->h - yoffset);
-	//		  b_entry = b->bits;
-	//		}
-	//	      else
-	//		{
-	//		  a_entry = a->bits + a->h*(xoffset/Bitmask_W_LEN);
-	//		  c_entry = c->bits + c->h*(xoffset/Bitmask_W_LEN);
-	//		  a_end = a_entry + MIN(b->h + yoffset,a->h);
-	//		  b_entry = b->bits - yoffset;
-	//		}
-	//	      shift = xoffset & Bitmask_W_MASK;
-	//	      if (shift)
-	//		{
-	//		  rshift = Bitmask_W_LEN - shift;
-	//		  astripes = (a->w - 1)/Bitmask_W_LEN - xoffset/Bitmask_W_LEN;
-	//		  bstripes = (b->w - 1)/Bitmask_W_LEN + 1;
-	//		  if (bstripes > astripes) /* zig-zag .. zig*/
-	//		    {
-	//		      for (i=0;i<astripes;i++)
-	//			{
-	//			  for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			    *cp = *ap & (*bp << shift);
-	//			  a_entry += a->h;
-	//			  c_entry += c->h;
-	//			  a_end += a->h;
-	//			  for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			    *cp = *ap & (*bp >> rshift);
-	//			  b_entry += b->h;
-	//			}
-	//		      for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			*cp = *ap & (*bp << shift);
-	//		    }
-	//		  else /* zig-zag */
-	//		    {
-	//		      for (i=0;i<bstripes;i++)
-	//			{
-	//			  for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			    *cp = *ap & (*bp << shift);
-	//			  a_entry += a->h;
-	//			  c_entry += c->h;
-	//			  a_end += a->h;
-	//			  for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			    *cp = *ap & (*bp >> rshift);
-	//			  b_entry += b->h;
-	//			}
-	//		    }
-	//		}
-	//	      else /* xoffset is a multiple of the stripe width, 
-	//		      and the above routines won't work. */
-	//		{
-	//		  astripes = (MIN(b->w,a->w - xoffset) - 1)/Bitmask_W_LEN + 1;
-	//		  for (i=0;i<astripes;i++)
-	//		    {
-	//		      for (ap = a_entry,bp = b_entry,cp = c_entry;ap < a_end;ap++,bp++,cp++)
-	//			{
-	//			  *cp = *ap & *bp;
-	//			}
-	//		      a_entry += a->h;
-	//		      c_entry += c->h;
-	//		      a_end += a->h;
-	//		      b_entry += b->h;
-	//		    }
-	//		}
-	//	    }
-	//	  else  
-	//	    {
-	//	      xoffset *= -1;
-	//	      yoffset *= -1;
-	//
-	//	      if (yoffset >= 0)
-	//		{
-	//		  b_entry = b->bits + b->h*(xoffset/Bitmask_W_LEN) + yoffset;
-	//		  b_end = b_entry + MIN(a->h,b->h - yoffset);
-	//		  a_entry = a->bits;
-	//		  c_entry = c->bits;
-	//		}
-	//	      else
-	//		{
-	//		  b_entry = b->bits + b->h*(xoffset/Bitmask_W_LEN);
-	//		  b_end = b_entry + MIN(a->h + yoffset,b->h);
-	//		  a_entry = a->bits - yoffset;
-	//		  c_entry = c->bits - yoffset;
-	//		}
-	//	      shift = xoffset & Bitmask_W_MASK;
-	//	      if (shift)
-	//		{
-	//		  rshift = Bitmask_W_LEN - shift;
-	//		  astripes = (b->w - 1)/Bitmask_W_LEN - xoffset/Bitmask_W_LEN;
-	//		  bstripes = (a->w - 1)/Bitmask_W_LEN + 1;
-	//		  if (bstripes > astripes) /* zig-zag .. zig*/
-	//		    {
-	//		      for (i=0;i<astripes;i++)
-	//			{
-	//			  for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			    *cp = *ap & (*bp >> shift);
-	//			  b_entry += b->h;
-	//			  b_end += b->h;
-	//			  for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			    *cp = *ap & (*bp <<rshift); 
-	//			  a_entry += a->h;
-	//			  c_entry += c->h;
-	//			}
-	//		      for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			*cp = *ap & (*bp >> shift);
-	//		    }
-	//		  else /* zig-zag */
-	//		    {
-	//		      for (i=0;i<bstripes;i++)
-	//			{
-	//			  for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			    *cp = *ap & (*bp >> shift);
-	//			  b_entry += b->h;
-	//			  b_end += b->h;
-	//			  for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			    *cp = *ap & (*bp << rshift);
-	//			  a_entry += a->h;
-	//			  c_entry += c->h;
-	//			}
-	//		    }
-	//		}
-	//	      else /* xoffset is a multiple of the stripe width, and the above routines won't work. */
-	//		{
-	//		  astripes = (MIN(a->w,b->w - xoffset) - 1)/Bitmask_W_LEN + 1;
-	//		  for (i=0;i<astripes;i++)
-	//		    {
-	//		      for (bp = b_entry,ap = a_entry,cp = c_entry;bp < b_end;bp++,ap++,cp++)
-	//			{
-	//			  *cp = *ap & *bp;
-	//			}
-	//		      b_entry += b->h;
-	//		      b_end += b->h;
-	//		      a_entry += a->h;
-	//		      c_entry += c->h;
-	//		    }
-	//		}
-	//	      xoffset *= -1;
-	//	      yoffset *= -1;
-	//	    }	
-	//	  /* Zero out bits outside the mask rectangle (to the right), if there
-	//	   is a chance we were drawing there. */
-	//	  if (xoffset + b->w > c->w)
-	//	    {
-	//	      long edgemask;
-	//	      int n = c->w/Bitmask_W_LEN;
-	//	      shift = (n + 1)*Bitmask_W_LEN - c->w;
-	//	      edgemask = (~(long)0) >> shift;
-	//	      c_end = c->bits + n*c->h + MIN(c->h,b->h + yoffset);
-	//	      for (cp = c->bits + n*c->h + MAX(yoffset,0);cp<c_end;cp++)
-	//		*cp &= edgemask;
-	//	    }
-	//	}
+	/**
+	 * Returns the overlap of two masks. A bitwise AND. The offsets work the same
+	 * as in {@link #overlaps(Bitmask, int, int)}.
+	 * 
+	 * @return a new mask with the size and coordinates of this mask, in which the
+	 *         bits are set that are set in both masks.
+	 */
+	public Bitmask overlapMask(final Bitmask b, int xoffset, int yoffset) {
+		final Bitmask a = this;
+		final Bitmask c = new Bitmask(w, h);
+
+		if (!overlapsBoundingRectangleOf(b, xoffset, yoffset)) {
+			return c;
+		}
+
+		// When the stripes do not line up, every stripe of c is written twice, hence the |=
+		if (xoffset >= 0) {
+			long a_entry;
+			long a_end;
+			long b_entry;
+			long c_entry;
+
+			if (yoffset >= 0) {
+				a_entry = a.h * (xoffset / BITMASK_W_LEN) + yoffset;
+				c_entry = c.h * (xoffset / BITMASK_W_LEN) + yoffset;
+				a_end = a_entry + Math.min(b.h, a.h - yoffset);
+				b_entry = 0;
+			} else {
+				a_entry = a.h * (xoffset / BITMASK_W_LEN);
+				c_entry = c.h * (xoffset / BITMASK_W_LEN);
+				a_end = a_entry + Math.min(b.h + yoffset, a.h);
+				b_entry = -yoffset;
+			}
+			final long shift = xoffset & BITMASK_W_MASK;
+			if (shift != 0) {
+				final long rshift = BITMASK_W_LEN - shift;
+				final long astripes = (a.w - 1) / BITMASK_W_LEN - xoffset / BITMASK_W_LEN;
+				final long bstripes = (b.w - 1) / BITMASK_W_LEN + 1;
+
+				if (bstripes > astripes) { /* zig-zag .. zig */
+					for (long i = 0; i < astripes; i++) {
+						for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] << shift);
+						}
+						a_entry += a.h;
+						c_entry += c.h;
+						a_end += a.h;
+						for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] >>> rshift);
+						}
+						b_entry += b.h;
+					}
+					for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+						c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] << shift);
+					}
+				} else { /* zig-zag */
+					for (long i = 0; i < bstripes; i++) {
+						for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] << shift);
+						}
+						a_entry += a.h;
+						c_entry += c.h;
+						a_end += a.h;
+						for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] >>> rshift);
+						}
+						b_entry += b.h;
+					}
+				}
+			} else { /* xoffset is a multiple of the stripe width, and the above routines wont work */
+				final long astripes = (Math.min(b.w, a.w - xoffset) - 1) / BITMASK_W_LEN + 1;
+				for (long i = 0; i < astripes; i++) {
+					for (long ap = a_entry, bp = b_entry, cp = c_entry; ap < a_end; ap++, bp++, cp++) {
+						c.bits[(int) cp] = a.bits[(int) ap] & b.bits[(int) bp];
+					}
+					a_entry += a.h;
+					c_entry += c.h;
+					a_end += a.h;
+					b_entry += b.h;
+				}
+			}
+		} else {
+			xoffset *= -1;
+			yoffset *= -1;
+
+			long a_entry;
+			long b_entry;
+			long b_end;
+			long c_entry;
+
+			if (yoffset >= 0) {
+				b_entry = b.h * (xoffset / BITMASK_W_LEN) + yoffset;
+				b_end = b_entry + Math.min(a.h, b.h - yoffset);
+				a_entry = 0;
+				c_entry = 0;
+			} else {
+				b_entry = b.h * (xoffset / BITMASK_W_LEN);
+				b_end = b_entry + Math.min(a.h + yoffset, b.h);
+				a_entry = -yoffset;
+				c_entry = -yoffset;
+			}
+			final long shift = xoffset & BITMASK_W_MASK;
+			if (shift != 0) {
+				final long rshift = BITMASK_W_LEN - shift;
+				final long astripes = (b.w - 1) / BITMASK_W_LEN - xoffset / BITMASK_W_LEN;
+				final long bstripes = (a.w - 1) / BITMASK_W_LEN + 1;
+
+				if (bstripes > astripes) { /* zig-zag .. zig */
+					for (long i = 0; i < astripes; i++) {
+						for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] >>> shift);
+						}
+						b_entry += b.h;
+						b_end += b.h;
+						for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] << rshift);
+						}
+						a_entry += a.h;
+						c_entry += c.h;
+					}
+					for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+						c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] >>> shift);
+					}
+				} else { /* zig-zag */
+					for (long i = 0; i < bstripes; i++) {
+						for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] >>> shift);
+						}
+						b_entry += b.h;
+						b_end += b.h;
+						for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+							c.bits[(int) cp] |= a.bits[(int) ap] & (b.bits[(int) bp] << rshift);
+						}
+						a_entry += a.h;
+						c_entry += c.h;
+					}
+				}
+			} else { /* xoffset is a multiple of the stripe width, and the above routines wont work */
+				final long astripes = (Math.min(a.w, b.w - xoffset) - 1) / BITMASK_W_LEN + 1;
+				for (long i = 0; i < astripes; i++) {
+					for (long bp = b_entry, ap = a_entry, cp = c_entry; bp < b_end; bp++, ap++, cp++) {
+						c.bits[(int) cp] = a.bits[(int) ap] & b.bits[(int) bp];
+					}
+					a_entry += a.h;
+					c_entry += c.h;
+					b_end += b.h;
+					b_entry += b.h;
+				}
+			}
+		}
+		return c;
+	}
 
 	/**
 	 * @return a copy of this bitmask. It uses the copy constructor.
