@@ -38,7 +38,7 @@ public final class BitmaskModifier {
 				final boolean bBit = b.getBit(x - xOffset, y - yOffset);
 				boolean resultBit = switch (operation) {
 					case AND -> aBit | bBit;
-					case ERASE -> aBit ^ bBit;
+					case ERASE -> aBit & !bBit;
 					default -> throw new IllegalArgumentException("Don't know operation " + operation);
 				};
 				if (resultBit) {
