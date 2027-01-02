@@ -66,6 +66,30 @@ public class BitmaskTest {
     }
 
     @Test
+    void hashCodeOfEqualMasksIsEqual() {
+        final Bitmask a = new Bitmask(70, 2);
+        final Bitmask b = new Bitmask(70, 2);
+        a.setBit(69, 1);
+        b.setBit(69, 1);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void hashCodeDependsOnBits() {
+        final Bitmask a = new Bitmask(70, 2);
+        final Bitmask b = new Bitmask(70, 2);
+        a.setBit(69, 1);
+        b.setBit(68, 1);
+        assertNotEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void hashCodeDependsOnSize() {
+        assertNotEquals(new Bitmask(2, 15).hashCode(), new Bitmask(4, 15).hashCode());
+        assertNotEquals(new Bitmask(2, 15).hashCode(), new Bitmask(15, 2).hashCode());
+    }
+
+    @Test
     void testFill() {
         final Bitmask bitMask = new Bitmask(200, 3);
         bitMask.fill();
