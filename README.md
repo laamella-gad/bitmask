@@ -24,12 +24,12 @@ For Maven, add this to your `pom.xml`:
     <dependency>
         <groupId>com.github.laamella-gad</groupId>
         <artifactId>bitmask</artifactId>
-        <version>VERSION</version>
+        <version>bitmask-2.0</version>
     </dependency>
 </dependencies>
 ```
 
-Replace `VERSION` with the name of a [tag](https://github.com/laamella-gad/bitmask/tags) or a commit hash.
+For another version, use the name of a [tag](https://github.com/laamella-gad/bitmask/tags) or a commit hash.
 
 ## History
 
