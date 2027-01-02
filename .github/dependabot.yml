@@ -6,3 +6,8 @@ updates:
     interval: daily
     timezone: Europe/Amsterdam
   open-pull-requests-limit: 10
+- package-ecosystem: github-actions
+  directory: "/"
+  schedule:
+    interval: daily
+    timezone: Europe/Amsterdam
