@@ -66,12 +66,6 @@ public final class Bitmask implements Serializable {
 		clear();
 	}
 
-	private Bitmask(final Bitmask bitmask) {
-		this.w = bitmask.w;
-		this.h = bitmask.h;
-		this.bits = Arrays.copyOf(bitmask.bits, bitmask.bits.length);
-	}
-
 	public int getWidth() {
 		return w;
 	}
@@ -612,7 +606,9 @@ public final class Bitmask implements Serializable {
 	 *         bitmask, and the other way around.
 	 */
 	public Bitmask copy() {
-		return new Bitmask(this);
+		final Bitmask copy = new Bitmask(w, h);
+		System.arraycopy(bits, 0, copy.bits, 0, bits.length);
+		return copy;
 	}
 
 	/**
