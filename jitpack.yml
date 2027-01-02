@@ -1,5 +1,5 @@
 jdk:
   - openjdk21
-# Without this, JitPack tries to download a Maven version that it cannot find.
+# JitPack's own Maven can be too old, so use the version from the Maven wrapper.
 install:
-  - mvn install -DskipTests
+  - ./mvnw install -DskipTests
