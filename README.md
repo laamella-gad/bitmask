@@ -7,6 +7,32 @@ This is done by creating an extra datastructure for every image, the Bitmask.
 It contains the pattern of visible pixels of the image as a pattern of bits.
 Overlaps can be found very quickly by simply AND-ing two of these bitmasks, supplying an offset.
 
+## Installation
+
+The library is available through [JitPack](https://jitpack.io/#laamella-gad/bitmask). It needs Java 21 or later.
+For Maven, add this to your `pom.xml`:
+
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.laamella-gad</groupId>
+        <artifactId>bitmask</artifactId>
+        <version>VERSION</version>
+    </dependency>
+</dependencies>
+```
+
+Replace `VERSION` with the name of a [tag](https://github.com/laamella-gad/bitmask/tags) or a commit hash.
+
+## History
+
 This library was originally written by Ulf Ekström.
 The Java port is by Danny van Bruggen. 
 It is ported from the code found in [Pygame](http://www.pygame.org/news.html)

@@ -1,0 +1,5 @@
+jdk:
+  - openjdk21
+# Without this, JitPack tries to download a Maven version that it cannot find.
+install:
+  - mvn install -DskipTests
