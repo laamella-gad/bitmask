@@ -20,6 +20,8 @@
  */
 package com.laamella.bitmask;
 
+import org.jspecify.annotations.Nullable;
+
 import java.awt.Point;
 import java.io.Serializable;
 import java.util.Arrays;
@@ -269,7 +271,7 @@ public final class Bitmask implements Serializable {
 	 * @return a point where both masks have a bit set, in the coordinates of this
 	 *         mask, or null if there is no overlap.
 	 */
-	public Point overlapPos(final Bitmask b, final int xoffset, int yoffset) {
+	public @Nullable Point overlapPos(final Bitmask b, final int xoffset, int yoffset) {
 		final Bitmask a = this;
 
 		if (!overlapsBoundingRectangleOf(b, xoffset, yoffset)) {
@@ -629,7 +631,7 @@ public final class Bitmask implements Serializable {
 	/**
 	 * {@inheritDoc}
 	 */
-	public boolean equals(final Object obj) {
+	public boolean equals(final @Nullable Object obj) {
 		if (!(obj instanceof Bitmask)) {
 			return false;
 		}
