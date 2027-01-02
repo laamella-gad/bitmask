@@ -91,19 +91,32 @@ public final class BitmaskFactory {
 	 * that matches oneBitCharacter.
 	 * 
 	 * @param art
-	 *            a string containing lines of the bitmask, separated by EOLs.
-	 *            All lines should be of equal length.
+	 *            a string containing lines of the bitmask, separated by any
+	 *            kind of EOL. All lines must be of equal length. Empty lines
+	 *            at the end are ignored.
 	 * @param oneBitCharacter
 	 *            the character that is interpreted as a set bit (a pixel that
 	 *            will collide.)
 	 * @return a new bitmask for the source image.
+	 * @throws IllegalArgumentException
+	 *             when the art is empty, or its lines are not of equal length.
 	 */
 	public static Bitmask createBitmaskFromAsciiArt(final String art, final char oneBitCharacter) {
-		final String[] split = art.split("\n");
-		final Bitmask bitmask = new Bitmask(split[0].length(), split.length);
+		final String[] split = art.split("\\R");
+		if (split.length == 0 || art.isEmpty()) {
+			throw new IllegalArgumentException("The ASCII art is empty");
+		}
+		final int width = split[0].length();
+		for (int y = 0; y < split.length; y++) {
+			if (split[y].length() != width) {
+				throw new IllegalArgumentException("Line " + (y + 1) + " is " + split[y].length()
+						+ " characters long, but line 1 is " + width + " characters long");
+			}
+		}
+		final Bitmask bitmask = new Bitmask(width, split.length);
 		for (int y = 0; y < split.length; y++) {
 			final String line = split[y];
-			for (int x = 0; x < line.length(); x++) {
+			for (int x = 0; x < width; x++) {
 				if (line.charAt(x) == oneBitCharacter) {
 					bitmask.setBit(x, y);
 				}
