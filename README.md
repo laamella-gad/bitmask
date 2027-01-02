@@ -13,7 +13,7 @@ It is ported from the code found in [Pygame](http://www.pygame.org/news.html)
 
 ## Usage
 
-Create a mask for every image, and compare the masks when the images may touch:
+Create a mask for every image, and compare the masks to find out whether the images collide:
 
 ```java
 // Pixels that are more than 50% opaque can collide.

@@ -27,7 +27,7 @@ import java.util.Arrays;
 
 /**
  * A Bitmask is a simple array of bits, which can be used for highly efficient
- * 2d collision detection. Set 'unoccupied' area to zero and occupies areas to
+ * 2d collision detection. Set unoccupied areas to zero and occupied areas to
  * one and use the overlap*() functions to check for collisions.
  * <p>
  * For various ways to create bitmasks, see {@link BitmaskFactory}.
