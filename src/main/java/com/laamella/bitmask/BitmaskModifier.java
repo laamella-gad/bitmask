@@ -17,6 +17,9 @@ public final class BitmaskModifier {
 	 * call tests all of them. The top left corner of b is placed at (xOffset,
 	 * yOffset) in a. The offsets may be negative. Parts of b that fall outside a
 	 * are ignored.
+	 * <p>
+	 * a and b must be different masks, because b is read while a is changed. To
+	 * draw a mask onto itself, pass a.copy() as b.
 	 */
 	public static void draw(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
@@ -153,6 +156,9 @@ public final class BitmaskModifier {
 	 * Erases mask b from mask a: clears every bit in a that is set in b. The top
 	 * left corner of b is placed at (xOffset, yOffset) in a. The offsets may be
 	 * negative. Parts of b that fall outside a are ignored.
+	 * <p>
+	 * a and b must be different masks, because b is read while a is changed. To
+	 * erase a mask from itself, pass a.copy() as b.
 	 */
 	public static void erase(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
@@ -308,6 +314,9 @@ public final class BitmaskModifier {
 	 * Modifies bits o[xoffset ... xoffset + a->w + b->w - 1)
 	 *                  [yoffset ... yoffset + a->h + b->h - 1).
 	 * </pre>
+	 * 
+	 * o must be a different mask from a and b, because a and b are read while o
+	 * is changed.
 	 */
 	public static void convolve(final Bitmask a, final Bitmask b, final Bitmask o, int xoffset, int yoffset) {
 		xoffset += b.getWidth() - 1;
