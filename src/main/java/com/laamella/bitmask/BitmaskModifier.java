@@ -88,9 +88,10 @@ public final class BitmaskModifier {
 	}
 
 	/**
-	 * Convolve b into a, drawing the output into o, shifted by offset. If
-	 * offset is 0, then the (x,y) bit will be set if and only if
-	 * Bitmask_overlap(a, b, x - b->w - 1, y - b->h - 1) returns true.
+	 * Convolve b into a, drawing the output into o, shifted by offset. This
+	 * checks all offsets at which a and b can overlap at once: if offset is 0
+	 * and o was empty, then the (x,y) bit of o will be set if and only if
+	 * a.overlaps(b, x - b.getWidth() + 1, y - b.getHeight() + 1) returns true.
 	 * 
 	 * <pre>
 	 * Modifies bits o[xoffset ... xoffset + a->w + b->w - 1)
@@ -103,8 +104,7 @@ public final class BitmaskModifier {
 		for (int y = 0; y < b.getHeight(); y++) {
 			for (int x = 0; x < b.getWidth(); x++) {
 				if (b.getBit(x, y)) {
-					// FIXME not sure what this is supposed to do
-					draw(a, o, xoffset - x, yoffset - y);
+					draw(o, a, xoffset - x, yoffset - y);
 				}
 			}
 		}
