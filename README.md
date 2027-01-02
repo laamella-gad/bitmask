@@ -11,6 +11,21 @@ This library was originally written by Ulf Ekström.
 The Java port is by Danny van Bruggen. 
 It is ported from the code found in [Pygame](http://www.pygame.org/news.html)
 
+## Usage
+
+Create a mask for every image, and compare the masks to find out whether the images collide:
+
+```java
+// Pixels that are more than 50% opaque can collide.
+Bitmask player = BitmaskFactory.createBitmaskFromAlphaChannel(playerImage, 0.5);
+Bitmask enemy = BitmaskFactory.createBitmaskFromAlphaChannel(enemyImage, 0.5);
+
+// The offset is the position of the enemy relative to the player.
+if (player.overlaps(enemy, enemyX - playerX, enemyY - playerY)) {
+    System.out.println("Ouch!");
+}
+```
+
 There are four collision detection methods: `overlaps`, which tells whether two masks overlap, `overlapPos`, which gives a point where they overlap, `overlapArea`, which counts the overlapping pixels, and `overlapMask`, which gives a mask of the overlapping pixels.
 
 ## Licence

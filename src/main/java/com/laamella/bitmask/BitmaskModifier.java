@@ -12,8 +12,11 @@ public final class BitmaskModifier {
 	private static final int STRIPE_MASK = STRIPE_WIDTH - 1;
 
 	/**
-	 * Draws mask b onto mask a (bitwise OR). Can be used to compose large (game
-	 * background?) mask from several submasks, which may speed up the testing.
+	 * Draws mask b onto mask a (bitwise OR): sets every bit in a that is set in
+	 * b. Use this to combine several masks into one, so that a single overlap
+	 * call tests all of them. The top left corner of b is placed at (xOffset,
+	 * yOffset) in a. The offsets may be negative. Parts of b that fall outside a
+	 * are ignored.
 	 */
 	public static void draw(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
@@ -147,7 +150,9 @@ public final class BitmaskModifier {
 	}
 
 	/**
-	 * Erase any set bits on this bitmask that are set in bitmask b.
+	 * Erases mask b from mask a: clears every bit in a that is set in b. The top
+	 * left corner of b is placed at (xOffset, yOffset) in a. The offsets may be
+	 * negative. Parts of b that fall outside a are ignored.
 	 */
 	public static void erase(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {

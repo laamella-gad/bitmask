@@ -36,7 +36,9 @@ public final class BitmaskFactory {
 	 *            source image.
 	 * @param threshold
 	 *            a value in the range of 0..1, the higher it is, the bigger the
-	 *            range of alpha values that is considered transparent.
+	 *            range of alpha values that is considered transparent. With
+	 *            threshold 1 the mask is always empty, because no alpha value
+	 *            is more than 1.
 	 * @return a new bitmask for the source image.
 	 * @throws IllegalArgumentException
 	 *             when the image has no alpha channel.
@@ -60,7 +62,8 @@ public final class BitmaskFactory {
 
 	/**
 	 * Create a bitmask with bits set for every pixel in the image that does not
-	 * exactly match the color key.
+	 * exactly match the color key. Only red, green and blue are compared. Alpha
+	 * is ignored.
 	 * 
 	 * @param image
 	 *            source image.
