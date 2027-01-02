@@ -511,7 +511,9 @@ public class BitmaskTest {
         assertNull(overlapPosOfSingleBits(3, 3, 0, 0, 2, 2, 0, -3));
     }
 
-    /** Calls overlapPos on two masks of height 3 that have one bit set each. */
+    /**
+     * Calls overlapPos on two masks of height 3 that have one bit set each.
+     */
     private static Point overlapPosOfSingleBits(final int aWidth, final int bWidth, final int ax, final int ay,
                                                 final int bx, final int by, final int xoffset, final int yoffset) {
         final Bitmask a = new Bitmask(aWidth, 3);
@@ -590,7 +592,9 @@ public class BitmaskTest {
         assertEquals(empty, a.overlapMask(a, 0, -3));
     }
 
-    /** Makes a mask with bits set at the given x, y pairs. */
+    /**
+     * Makes a mask with bits set at the given x, y pairs.
+     */
     private static Bitmask bitmaskWithBits(final int width, final int height, final int... xys) {
         final Bitmask bitmask = new Bitmask(width, height);
         for (int i = 0; i < xys.length; i += 2) {

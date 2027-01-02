@@ -2,7 +2,8 @@
 
 [![Gitter](https://badges.gitter.im/laamella-gad/bitmask.svg)](https://gitter.im/laamella-gad/bitmask?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
-This library will give 2D graphics developers, especially game developers, a tool to quickly detect whether two images overlap by comparing their actual visible pixels.
+This library will give 2D graphics developers, especially game developers, a tool to quickly detect whether two images
+overlap by comparing their actual visible pixels.
 This is done by creating an extra datastructure for every image, the Bitmask.
 It contains the pattern of visible pixels of the image as a pattern of bits.
 Overlaps can be found very quickly by simply AND-ing two of these bitmasks, supplying an offset.
@@ -34,7 +35,7 @@ For another version, use the name of a [tag](https://github.com/laamella-gad/bit
 ## History
 
 This library was originally written by Ulf Ekström.
-The Java port is by Danny van Bruggen. 
+The Java port is by Danny van Bruggen.
 It is ported from the code found in [Pygame](http://www.pygame.org/news.html)
 
 ## Usage
@@ -52,9 +53,12 @@ if (player.overlaps(enemy, enemyX - playerX, enemyY - playerY)) {
 }
 ```
 
-There are four collision detection methods: `overlaps`, which tells whether two masks overlap, `overlapPos`, which gives a point where they overlap, `overlapArea`, which counts the overlapping pixels, and `overlapMask`, which gives a mask of the overlapping pixels.
+There are four collision detection methods: `overlaps`, which tells whether two masks overlap, `overlapPos`, which gives
+a point where they overlap, `overlapArea`, which counts the overlapping pixels, and `overlapMask`, which gives a mask of
+the overlapping pixels.
 
 ## Licence
 
-This library is free software. You can use it under the terms of the [GNU Library General Public License](LICENSE), version 2 or, if you prefer, any later version.
+This library is free software. You can use it under the terms of the [GNU Library General Public License](LICENSE),
+version 2 or, if you prefer, any later version.
 This is the licence of the original C library.
