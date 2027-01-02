@@ -66,7 +66,7 @@ public final class Bitmask implements Serializable {
 		clear();
 	}
 
-	public Bitmask(final Bitmask bitmask) {
+	private Bitmask(final Bitmask bitmask) {
 		this.w = bitmask.w;
 		this.h = bitmask.h;
 		this.bits = Arrays.copyOf(bitmask.bits, bitmask.bits.length);
@@ -608,9 +608,10 @@ public final class Bitmask implements Serializable {
 	}
 
 	/**
-	 * @return a copy of this bitmask. It uses the copy constructor.
+	 * @return a copy of this bitmask. Changing the copy does not change this
+	 *         bitmask, and the other way around.
 	 */
-	public Object clone() {
+	public Bitmask copy() {
 		return new Bitmask(this);
 	}
 
