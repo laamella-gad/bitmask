@@ -53,13 +53,17 @@ public final class BitmaskModifier {
 	/**
 	 * Draws mask b onto mask a (bitwise OR). Can be used to compose large (game
 	 * background?) mask from several submasks, which may speed up the testing.
+	 * The top left corner of b is placed at (xOffset, yOffset) in a. The offsets
+	 * may be negative. Parts of b that fall outside a are ignored.
 	 */
 	public static void draw(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		apply(a, b, xOffset, yOffset, AND);
 	}
 
 	/**
-	 * Erase any set bits on this bitmask that are set in bitmask b.
+	 * Erases mask b from mask a: clears every bit in a that is set in b. The top
+	 * left corner of b is placed at (xOffset, yOffset) in a. The offsets may be
+	 * negative. Parts of b that fall outside a are ignored.
 	 */
 	public static void erase(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
 		apply(a, b, xOffset, yOffset, ERASE);

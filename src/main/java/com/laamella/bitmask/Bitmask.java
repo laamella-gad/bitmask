@@ -1,8 +1,7 @@
 /**
  * Bitmask 1.7 - A pixel-perfect collision detection library.
  * 
- * Copyright (C) 2002-2005 Ulf Ekstrom except for the bitcount function
- * which is copyright (C) Donald W. Gillies, 1992.
+ * Copyright (C) 2002-2005 Ulf Ekstrom
  * 
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Library General Public License as published by
@@ -30,11 +29,7 @@ import java.util.Arrays;
  * A Bitmask is a simple array of bits, which can be used for highly efficient
  * 2d collision detection. Set 'unoccupied' area to zero and occupies areas to
  * one and use the overlap*() functions to check for collisions.
- * <p/>
- * All methods come in two variants: one with a separate x and y parameter, and
- * one with a Point2d, which is the superclass of all Java Point classes. The
- * Point2d version always calls the x and y version of the method.
- * <p/>
+ * <p>
  * For various ways to create bitmasks, see {@link BitmaskFactory}.
  */
 public final class Bitmask implements Serializable {
@@ -165,7 +160,7 @@ public final class Bitmask implements Serializable {
 	}
 
 	/**
-	 * Returns nonzero if the masks overlap with the given offset. The overlap
+	 * Returns true if the masks overlap with the given offset. The overlap
 	 * tests uses the following offsets (which may be negative):
 	 * 
 	 * <pre>

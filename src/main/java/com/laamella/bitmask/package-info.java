@@ -1,6 +1,6 @@
 /**
  * 2D pixel perfect collision detection.
- * <p/>
+ * <p>
  * Nothing in this package accepts or returns null, unless it is marked with
  * {@link org.jspecify.annotations.Nullable}.
  */
