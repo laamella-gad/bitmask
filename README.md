@@ -11,5 +11,5 @@ This library was originally written by Ulf Ekström.
 The Java port is by Danny van Bruggen. 
 It is ported from the code found in [Pygame](http://www.pygame.org/news.html)
 
-Note that for now, only one collision detection method has been ported, but this happens to be the most essential one.
+Two collision detection methods have been ported so far: `overlaps`, which tells whether two masks overlap, and `overlapArea`, which counts the overlapping pixels.
 

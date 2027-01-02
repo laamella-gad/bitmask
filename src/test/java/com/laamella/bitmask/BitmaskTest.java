@@ -223,6 +223,87 @@ public class BitmaskTest {
     }
 
     @Test
+    void overlapAreaOfFilledMasks() {
+        final Bitmask a = new Bitmask(70, 2);
+        a.fill();
+        final Bitmask b = new Bitmask(70, 2);
+        b.fill();
+        assertEquals(140, a.overlapArea(b, 0, 0));
+        assertEquals(14, a.overlapArea(b, 63, 0));
+        assertEquals(12, a.overlapArea(b, 64, 0));
+        assertEquals(5, a.overlapArea(b, 65, 1));
+        assertEquals(12, a.overlapArea(b, -64, 0));
+        assertEquals(0, a.overlapArea(b, 70, 0));
+        assertEquals(0, a.overlapArea(b, 0, -2));
+    }
+
+    @Test
+    void overlapAreaWhenStripesDoNotLineUpAndBReachesLastStripe() {
+        final Bitmask a = new Bitmask(130, 2);
+        final Bitmask b = new Bitmask(130, 2);
+        // These match at xoffset 3
+        a.setBit(3, 0);
+        b.setBit(0, 0);
+        a.setBit(66, 1);
+        b.setBit(63, 1);
+        a.setBit(67, 0);
+        b.setBit(64, 0);
+        a.setBit(129, 1);
+        b.setBit(126, 1);
+        // These do not
+        a.setBit(63, 0);
+        b.setBit(62, 0);
+        assertEquals(4, a.overlapArea(b, 3, 0));
+    }
+
+    @Test
+    void overlapAreaWhenStripesDoNotLineUpAndBEndsBeforeLastStripe() {
+        final Bitmask a = new Bitmask(200, 1);
+        a.setBit(60, 0);
+        a.setBit(61, 0);
+        a.setBit(69, 0);
+        final Bitmask b = new Bitmask(10, 1);
+        b.setBit(0, 0);
+        b.setBit(2, 0);
+        b.setBit(9, 0);
+        assertEquals(2, a.overlapArea(b, 60, 0));
+    }
+
+    @Test
+    void overlapAreaWhenStripesLineUp() {
+        final Bitmask a = new Bitmask(130, 1);
+        a.setBit(64, 0);
+        a.setBit(65, 0);
+        a.setBit(129, 0);
+        final Bitmask b = new Bitmask(70, 1);
+        b.setBit(0, 0);
+        b.setBit(2, 0);
+        b.setBit(65, 0);
+        assertEquals(2, a.overlapArea(b, 64, 0));
+    }
+
+    @Test
+    void overlapAreaWithNegativeOffsets() {
+        final Bitmask a = new Bitmask(70, 3);
+        a.setBit(0, 0);
+        a.setBit(1, 1);
+        final Bitmask b = new Bitmask(70, 3);
+        b.setBit(65, 1);
+        b.setBit(66, 2);
+        assertEquals(2, a.overlapArea(b, -65, -1));
+        assertEquals(0, a.overlapArea(b, -65, 0));
+    }
+
+    @Test
+    void overlapAreaWithOnlyYOffsetNegative() {
+        final Bitmask a = new Bitmask(3, 3);
+        a.setBit(1, 0);
+        final Bitmask b = new Bitmask(3, 3);
+        b.setBit(0, 1);
+        assertEquals(1, a.overlapArea(b, 1, -1));
+    }
+
+    @Test
     void sillyBenchmark() {
         final Bitmask bitMask1 = makeOnOffPatternBitmask(100, 100);
         final Bitmask bitMask2 = makeOnOffPatternBitmask(100, 100);
