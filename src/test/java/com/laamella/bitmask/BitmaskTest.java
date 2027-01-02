@@ -3,6 +3,11 @@ package com.laamella.bitmask;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Point;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 
 import static com.laamella.bitmask.Tools.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -114,6 +119,59 @@ public class BitmaskTest {
         assertEquals(598, bitMask.countBits());
         bitMask.invert();
         assertEquals(2, bitMask.countBits());
+    }
+
+    @Test
+    void fillAndInvertWhenWidthIsExactlyOneStripe() {
+        final Bitmask bitmask = new Bitmask(64, 2);
+        bitmask.fill();
+        assertEquals(128, bitmask.countBits());
+        bitmask.invert();
+        assertEquals(0, bitmask.countBits());
+        bitmask.invert();
+        assertEquals(128, bitmask.countBits());
+    }
+
+    @Test
+    void clearClearsAllBits() {
+        final Bitmask bitmask = new Bitmask(200, 3);
+        bitmask.fill();
+        bitmask.clear();
+        assertEquals(0, bitmask.countBits());
+    }
+
+    @Test
+    void clearBitInSecondStripe() {
+        final Bitmask bitmask = new Bitmask(130, 2);
+        bitmask.setBit(70, 1);
+        bitmask.clearBit(70, 1);
+        assertEquals(0, bitmask.countBits());
+    }
+
+    @Test
+    void masksWithDifferentBitsAreNotEqual() {
+        assertEquals(bitmaskWithBits(70, 2, 69, 1), bitmaskWithBits(70, 2, 69, 1));
+        assertNotEquals(bitmaskWithBits(70, 2, 69, 1), bitmaskWithBits(70, 2, 68, 1));
+        assertNotEquals(bitmaskWithBits(70, 2, 0, 0), bitmaskWithBits(70, 2));
+    }
+
+    @Test
+    void masksWithDifferentSizesAreNotEqual() {
+        assertNotEquals(new Bitmask(2, 3), new Bitmask(3, 2));
+        assertNotEquals(new Bitmask(2, 3), new Bitmask(3, 3));
+        assertNotEquals(new Bitmask(2, 3), new Bitmask(2, 2));
+    }
+
+    @Test
+    void serializedMaskIsEqualAfterReading() throws IOException, ClassNotFoundException {
+        final Bitmask bitmask = bitmaskWithBits(70, 2, 0, 0, 69, 1);
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+            out.writeObject(bitmask);
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            assertEquals(bitmask, in.readObject());
+        }
     }
 
     @Test
@@ -246,6 +304,57 @@ public class BitmaskTest {
         final Bitmask bitMask2 = makeOnOffPatternBitmask(1000, 10);
         bitMask2.invert();
         assertTrue(bitMask2.overlaps(bitMask1, 1, 0));
+    }
+
+    @Test
+    void overlapsWhenStripesDoNotLineUpAndBReachesLastStripe() {
+        assertTrue(singleBitsOverlap(130, 5, 1, 130, 2, 1, 3, 0));
+        assertTrue(singleBitsOverlap(130, 66, 1, 130, 63, 1, 3, 0));
+        assertTrue(singleBitsOverlap(130, 129, 1, 130, 126, 1, 3, 0));
+        assertFalse(singleBitsOverlap(130, 66, 1, 130, 62, 1, 3, 0));
+    }
+
+    @Test
+    void overlapsWhenStripesDoNotLineUpAndBEndsBeforeLastStripe() {
+        assertTrue(singleBitsOverlap(200, 60, 1, 10, 0, 1, 60, 0));
+        assertTrue(singleBitsOverlap(200, 69, 1, 10, 9, 1, 60, 0));
+        assertFalse(singleBitsOverlap(200, 69, 1, 10, 8, 1, 60, 0));
+        assertTrue(singleBitsOverlap(200, 125, 1, 70, 65, 1, 60, 0));
+    }
+
+    @Test
+    void overlapsWhenStripesLineUp() {
+        assertTrue(singleBitsOverlap(130, 129, 1, 70, 65, 1, 64, 0));
+        assertFalse(singleBitsOverlap(130, 129, 1, 70, 64, 1, 64, 0));
+        assertTrue(singleBitsOverlap(130, 70, 0, 10, 6, 1, 64, -1));
+    }
+
+    private static boolean singleBitsOverlap(final int aWidth, final int ax, final int ay,
+                                             final int bWidth, final int bx, final int by,
+                                             final int xOffset, final int yOffset) {
+        return bitmaskWithBits(aWidth, 2, ax, ay).overlaps(bitmaskWithBits(bWidth, 2, bx, by), xOffset, yOffset);
+    }
+
+    @Test
+    void overlapsBoundingRectangleOfAtTheEdges() {
+        final Bitmask a = new Bitmask(10, 10);
+        final Bitmask b = new Bitmask(4, 4);
+        assertFalse(a.overlapsBoundingRectangleOf(b, 10, 0));
+        assertTrue(a.overlapsBoundingRectangleOf(b, 9, 0));
+        assertFalse(a.overlapsBoundingRectangleOf(b, -4, 0));
+        assertTrue(a.overlapsBoundingRectangleOf(b, -3, 0));
+        assertFalse(a.overlapsBoundingRectangleOf(b, 0, 10));
+        assertTrue(a.overlapsBoundingRectangleOf(b, 0, 9));
+        assertFalse(a.overlapsBoundingRectangleOf(b, 0, -4));
+        assertTrue(a.overlapsBoundingRectangleOf(b, 0, -3));
+    }
+
+    @Test
+    void overlapPosAndOverlapAreaWhenBIsTwoStripesWideAndEndsBeforeLastStripe() {
+        assertEquals(new Point(125, 1),
+                bitmaskWithBits(200, 2, 125, 1).overlapPos(bitmaskWithBits(70, 2, 65, 1), 60, 0));
+        assertEquals(2, bitmaskWithBits(200, 2, 125, 1, 60, 0)
+                .overlapArea(bitmaskWithBits(70, 2, 65, 1, 0, 0), 60, 0));
     }
 
     @Test
@@ -462,19 +571,5 @@ public class BitmaskTest {
             bitmask.setBit(xys[i], xys[i + 1]);
         }
         return bitmask;
-    }
-
-    @Test
-    void sillyBenchmark() {
-        final Bitmask bitMask1 = makeOnOffPatternBitmask(100, 100);
-        final Bitmask bitMask2 = makeOnOffPatternBitmask(100, 100);
-        bitMask2.invert();
-        final long start = System.currentTimeMillis();
-        final int times = 1000000;
-        for (int time = 0; time < times; time++) {
-            bitMask1.overlaps(bitMask2, 0, 0);
-        }
-        final long end = System.currentTimeMillis();
-        System.out.println((end - start) / (double) times);
     }
 }

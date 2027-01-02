@@ -4,14 +4,15 @@ import org.opentest4j.AssertionFailedError;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 class Tools {
     static String readStringResource(final String resourceName) {
         try {
-            return Files.readString(Path.of(Tools.class.getResource(resourceName).getFile()));
-        } catch (final IOException e) {
+            return Files.readString(Path.of(Tools.class.getResource(resourceName).toURI()));
+        } catch (final IOException | URISyntaxException e) {
             throw new AssertionFailedError(e.getMessage());
         }
     }

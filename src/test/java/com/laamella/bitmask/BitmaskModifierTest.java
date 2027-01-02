@@ -33,6 +33,13 @@ public class BitmaskModifierTest {
     }
 
     @Test
+    void scaleWithOneSizeBelow1() {
+        final Bitmask bitmask = BitmaskFactory.createBitmaskFromAsciiArt("oo\noo", 'o');
+        assertEquals(".\n", BitmaskModifier.scale(bitmask, 0, 5).toString());
+        assertEquals(".\n", BitmaskModifier.scale(bitmask, 5, 0).toString());
+    }
+
+    @Test
     void testScaleTo0() {
         final String pattern = readStringResource("/test_pattern.txt");
         final Bitmask bitmask = BitmaskFactory.createBitmaskFromAsciiArt(pattern, 'o');
@@ -69,25 +76,36 @@ public class BitmaskModifierTest {
     }
 
     @Test
-    void testDrawLargeBitmaskOnTop() {
-        final Bitmask bitmask1 = Tools.createBitmaskFromResource("/test_pattern.txt");
-        final Bitmask bitmask2 = Tools.makeOnOffPatternBitmask(10, 10);
-        final Bitmask scaled = BitmaskModifier.scale(bitmask2, bitmask1.getWidth() + 4, bitmask1.getHeight() + 4);
-        final Bitmask expected = Tools.createBitmaskFromResource("/draw_at_0_0.txt");
-        BitmaskModifier.draw(bitmask1, scaled, -2, -2);
-        System.out.println(bitmask1);
-//        assertEquals(expected, bitmask1);
+    void drawLargeBitmaskOnTop() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("o.\n..", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oooo\no.oo\no..o\noooo", 'o');
+        BitmaskModifier.draw(a, b, -1, -1);
+        assertEquals("oo\n..\n", a.toString());
     }
 
     @Test
-    void testEraseLargeBitmaskOnTop() {
-        final Bitmask bitmask1 = Tools.createBitmaskFromResource("/test_pattern.txt");
-        final Bitmask bitmask2 = Tools.makeOnOffPatternBitmask(10, 10);
-        final Bitmask scaled = BitmaskModifier.scale(bitmask2, bitmask1.getWidth() + 4, bitmask1.getHeight() + 4);
-        final Bitmask expected = Tools.createBitmaskFromResource("/draw_at_0_0.txt");
-        BitmaskModifier.erase(bitmask1, scaled, -2, -2);
-        System.out.println(bitmask1);
-//        assertEquals(expected, bitmask1);
+    void eraseLargeBitmaskOnTop() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("oo\no.", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oooo\no.oo\no..o\noooo", 'o');
+        BitmaskModifier.erase(a, b, -1, -1);
+        assertEquals("o.\no.\n", a.toString());
+    }
+
+    @Test
+    void drawPastTheRightEdge() {
+        final Bitmask a = new Bitmask(66, 1);
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("ooo", 'o');
+        BitmaskModifier.draw(a, b, 64, 0);
+        assertEquals(2, a.countBits());
+    }
+
+    @Test
+    void eraseAcrossStripes() {
+        final Bitmask a = new Bitmask(66, 1);
+        a.fill();
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oo", 'o');
+        BitmaskModifier.erase(a, b, 63, 0);
+        assertEquals("o".repeat(63) + "..o\n", a.toString());
     }
 
     @Test
