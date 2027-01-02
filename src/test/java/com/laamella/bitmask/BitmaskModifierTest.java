@@ -89,4 +89,22 @@ public class BitmaskModifierTest {
         System.out.println(bitmask1);
 //        assertEquals(expected, bitmask1);
     }
+
+    @Test
+    void eraseClearsOnlyBitsThatAreSetInB() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("oo..", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("o.o.", 'o');
+        BitmaskModifier.erase(a, b, 0, 0);
+        assertEquals(".o..\n", a.toString());
+    }
+
+    @Test
+    void eraseWithOffset() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("ooo\no.o\nooo", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oo\noo", 'o');
+        BitmaskModifier.erase(a, b, 1, 1);
+        assertEquals("ooo\no..\no..\n", a.toString());
+        BitmaskModifier.erase(a, b, -1, -1);
+        assertEquals(".oo\no..\no..\n", a.toString());
+    }
 }
