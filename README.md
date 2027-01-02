@@ -13,3 +13,7 @@ It is ported from the code found in [Pygame](http://www.pygame.org/news.html)
 
 There are four collision detection methods: `overlaps`, which tells whether two masks overlap, `overlapPos`, which gives a point where they overlap, `overlapArea`, which counts the overlapping pixels, and `overlapMask`, which gives a mask of the overlapping pixels.
 
+## Licence
+
+This library is free software. You can use it under the terms of the [GNU Library General Public License](LICENSE), version 2 or, if you prefer, any later version.
+This is the licence of the original C library.
