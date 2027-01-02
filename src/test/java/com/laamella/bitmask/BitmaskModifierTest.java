@@ -107,4 +107,27 @@ public class BitmaskModifierTest {
         BitmaskModifier.erase(a, b, -1, -1);
         assertEquals(".oo\no..\no..\n", a.toString());
     }
+
+    @Test
+    void convolveDrawsIntoOutput() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("o..\n..o", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oo\n.o", 'o');
+        final Bitmask o = new Bitmask(4, 3);
+        BitmaskModifier.convolve(a, b, o, 0, 0);
+        assertEquals("o...\nooo.\n..oo\n", o.toString());
+        assertEquals("o..\n..o\n", a.toString());
+        assertEquals("oo\n.o\n", b.toString());
+    }
+
+    @Test
+    void convolveWithOffset() {
+        final Bitmask a = BitmaskFactory.createBitmaskFromAsciiArt("o..\n..o", 'o');
+        final Bitmask b = BitmaskFactory.createBitmaskFromAsciiArt("oo\n.o", 'o');
+        final Bitmask o1 = new Bitmask(5, 5);
+        BitmaskModifier.convolve(a, b, o1, 1, 2);
+        assertEquals(".....\n.....\n.o...\n.ooo.\n...oo\n", o1.toString());
+        final Bitmask o2 = new Bitmask(3, 2);
+        BitmaskModifier.convolve(a, b, o2, -1, -1);
+        assertEquals("oo.\n.oo\n", o2.toString());
+    }
 }
