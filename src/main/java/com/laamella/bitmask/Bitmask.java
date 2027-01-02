@@ -648,9 +648,11 @@ public final class Bitmask implements Serializable {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * The hash code depends on the size and the bits, so it changes when the
+	 * mask changes. Do not change a mask while it is a key in a hash map or an
+	 * element of a hash set.
 	 */
 	public int hashCode() {
-		return w << 256 + 17 * h;
+		return 31 * (31 * w + h) + Arrays.hashCode(bits);
 	}
 }
