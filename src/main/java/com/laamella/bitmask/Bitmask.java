@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 import java.awt.Point;
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * A Bitmask is a simple array of bits, which can be used for highly efficient
@@ -58,8 +59,14 @@ public final class Bitmask implements Serializable {
 	/**
 	 * Creates a Bitmask of width w and height h, where w and h must both be
 	 * greater than 0. The mask is automatically cleared when created.
+	 *
+	 * @throws IllegalArgumentException
+	 *             when w or h is less than 1.
 	 */
 	public Bitmask(final int w, final int h) {
+		if (w < 1 || h < 1) {
+			throw new IllegalArgumentException("Width and height must be greater than 0, but the size is " + w + "x" + h);
+		}
 		this.w = w;
 		this.h = h;
 		bits = new long[(int) (h * ((w - 1) / BITMASK_W_LEN + 1))];
@@ -129,23 +136,39 @@ public final class Bitmask implements Serializable {
 
 	/**
 	 * @return true if the bit at (x,y) is set. Coordinates start at (0,0)
+	 * @throws IndexOutOfBoundsException
+	 *             when (x,y) is outside the mask.
 	 */
 	public boolean getBit(final int x, final int y) {
+		checkCoordinates(x, y);
 		return (bits[(int) (x / BITMASK_W_LEN * h + y)] & BITMASK_N[(int) (x & BITMASK_W_MASK)]) != 0;
 	}
 	
 	/**
 	 * Sets the bit at (x,y)
+	 *
+	 * @throws IndexOutOfBoundsException
+	 *             when (x,y) is outside the mask.
 	 */
 	public void setBit(final int x, final int y) {
+		checkCoordinates(x, y);
 		bits[(int) (x / BITMASK_W_LEN * h + y)] |= BITMASK_N[(int) (x & BITMASK_W_MASK)];
 	}
 
 	/**
 	 * Clears the bit at (x,y)
+	 *
+	 * @throws IndexOutOfBoundsException
+	 *             when (x,y) is outside the mask.
 	 */
 	public void clearBit(final int x, final int y) {
+		checkCoordinates(x, y);
 		bits[(int) (x / BITMASK_W_LEN * h + y)] &= ~BITMASK_N[(int) (x & BITMASK_W_MASK)];
+	}
+
+	private void checkCoordinates(final int x, final int y) {
+		Objects.checkIndex(x, w);
+		Objects.checkIndex(y, h);
 	}
 
 	/**
