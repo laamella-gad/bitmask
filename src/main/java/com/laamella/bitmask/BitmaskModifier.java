@@ -8,61 +8,267 @@ public final class BitmaskModifier {
 		// can't instantiate
 	}
 
-	private static final int AND = 0;
-	private static final int ERASE = 1;
-
-	private static void apply(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset, final int operation) {
-		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
-			return;
-		}
-		// Find out what area in this bitmask will be combined with b
-		int left = xOffset;
-		int right = xOffset + b.getWidth();
-		int top = yOffset;
-		int bottom = yOffset + b.getHeight();
-		if (left < 0) {
-			left = 0;
-		}
-		if (right > a.getWidth()) {
-			right = a.getWidth();
-		}
-		if (top < 0) {
-			top = 0;
-		}
-		if (bottom > a.getHeight()) {
-			bottom = a.getHeight();
-		}
-		for (int x = left; x < right; x++) {
-			for (int y = top; y < bottom; y++) {
-				final boolean aBit = a.getBit(x, y);
-				final boolean bBit = b.getBit(x - xOffset, y - yOffset);
-				boolean resultBit = switch (operation) {
-					case AND -> aBit | bBit;
-					case ERASE -> aBit & !bBit;
-					default -> throw new IllegalArgumentException("Don't know operation " + operation);
-				};
-				if (resultBit) {
-					a.setBit(x, y);
-				} else {
-					a.clearBit(x, y);
-				}
-			}
-		}
-	}
+	private static final int STRIPE_WIDTH = Long.SIZE;
+	private static final int STRIPE_MASK = STRIPE_WIDTH - 1;
 
 	/**
 	 * Draws mask b onto mask a (bitwise OR). Can be used to compose large (game
 	 * background?) mask from several submasks, which may speed up the testing.
 	 */
 	public static void draw(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
-		apply(a, b, xOffset, yOffset, AND);
+		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
+			return;
+		}
+		if (xOffset >= 0) {
+			int aEntry = a.getHeight() * (xOffset / STRIPE_WIDTH);
+			int aEnd;
+			int bEntry;
+			if (yOffset >= 0) {
+				aEntry += yOffset;
+				aEnd = aEntry + Math.min(b.getHeight(), a.getHeight() - yOffset);
+				bEntry = 0;
+			} else {
+				aEnd = aEntry + Math.min(b.getHeight() + yOffset, a.getHeight());
+				bEntry = -yOffset;
+			}
+			final int shift = xOffset & STRIPE_MASK;
+			if (shift != 0) {
+				final int rshift = STRIPE_WIDTH - shift;
+				final int astripes = (a.getWidth() - 1) / STRIPE_WIDTH - xOffset / STRIPE_WIDTH;
+				final int bstripes = (b.getWidth() - 1) / STRIPE_WIDTH + 1;
+				if (bstripes > astripes) { /* zig-zag .. zig */
+					for (int i = 0; i < astripes; i++) {
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] << shift;
+						}
+						aEntry += a.getHeight();
+						aEnd += a.getHeight();
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] >>> rshift;
+						}
+						bEntry += b.getHeight();
+					}
+					for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+						a.bits[ap] |= b.bits[bp] << shift;
+					}
+				} else { /* zig-zag */
+					for (int i = 0; i < bstripes; i++) {
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] << shift;
+						}
+						aEntry += a.getHeight();
+						aEnd += a.getHeight();
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] >>> rshift;
+						}
+						bEntry += b.getHeight();
+					}
+				}
+			} else { /* the stripes line up */
+				final int stripes = (Math.min(b.getWidth(), a.getWidth() - xOffset) - 1) / STRIPE_WIDTH + 1;
+				for (int i = 0; i < stripes; i++) {
+					for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+						a.bits[ap] |= b.bits[bp];
+					}
+					aEntry += a.getHeight();
+					aEnd += a.getHeight();
+					bEntry += b.getHeight();
+				}
+			}
+		} else {
+			// Look at it from the other side: the position of a relative to b.
+			final int axOffset = -xOffset;
+			final int ayOffset = -yOffset;
+			int bEntry = b.getHeight() * (axOffset / STRIPE_WIDTH);
+			int bEnd;
+			int aEntry;
+			if (ayOffset >= 0) {
+				bEntry += ayOffset;
+				bEnd = bEntry + Math.min(a.getHeight(), b.getHeight() - ayOffset);
+				aEntry = 0;
+			} else {
+				bEnd = bEntry + Math.min(a.getHeight() + ayOffset, b.getHeight());
+				aEntry = -ayOffset;
+			}
+			final int shift = axOffset & STRIPE_MASK;
+			if (shift != 0) {
+				final int rshift = STRIPE_WIDTH - shift;
+				final int bstripes = (b.getWidth() - 1) / STRIPE_WIDTH - axOffset / STRIPE_WIDTH;
+				final int astripes = (a.getWidth() - 1) / STRIPE_WIDTH + 1;
+				if (astripes > bstripes) { /* zig-zag .. zig */
+					for (int i = 0; i < bstripes; i++) {
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] >>> shift;
+						}
+						bEntry += b.getHeight();
+						bEnd += b.getHeight();
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] << rshift;
+						}
+						aEntry += a.getHeight();
+					}
+					for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+						a.bits[ap] |= b.bits[bp] >>> shift;
+					}
+				} else { /* zig-zag */
+					for (int i = 0; i < astripes; i++) {
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] >>> shift;
+						}
+						bEntry += b.getHeight();
+						bEnd += b.getHeight();
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] |= b.bits[bp] << rshift;
+						}
+						aEntry += a.getHeight();
+					}
+				}
+			} else { /* the stripes line up */
+				final int stripes = (Math.min(a.getWidth(), b.getWidth() - axOffset) - 1) / STRIPE_WIDTH + 1;
+				for (int i = 0; i < stripes; i++) {
+					for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+						a.bits[ap] |= b.bits[bp];
+					}
+					bEntry += b.getHeight();
+					bEnd += b.getHeight();
+					aEntry += a.getHeight();
+				}
+			}
+		}
+		// Clear the bits outside a (to the right), if we may have drawn there.
+		if (xOffset + b.getWidth() > a.getWidth()) {
+			final long edgeMask = ~0L >>> (-a.getWidth() & STRIPE_MASK);
+			final int lastStripe = (a.getWidth() - 1) / STRIPE_WIDTH * a.getHeight();
+			final int end = lastStripe + Math.min(a.getHeight(), b.getHeight() + yOffset);
+			for (int ap = lastStripe + Math.max(yOffset, 0); ap < end; ap++) {
+				a.bits[ap] &= edgeMask;
+			}
+		}
 	}
 
 	/**
 	 * Erase any set bits on this bitmask that are set in bitmask b.
 	 */
 	public static void erase(final Bitmask a, final Bitmask b, final int xOffset, final int yOffset) {
-		apply(a, b, xOffset, yOffset, ERASE);
+		if (!a.overlapsBoundingRectangleOf(b, xOffset, yOffset)) {
+			return;
+		}
+		if (xOffset >= 0) {
+			int aEntry = a.getHeight() * (xOffset / STRIPE_WIDTH);
+			int aEnd;
+			int bEntry;
+			if (yOffset >= 0) {
+				aEntry += yOffset;
+				aEnd = aEntry + Math.min(b.getHeight(), a.getHeight() - yOffset);
+				bEntry = 0;
+			} else {
+				aEnd = aEntry + Math.min(b.getHeight() + yOffset, a.getHeight());
+				bEntry = -yOffset;
+			}
+			final int shift = xOffset & STRIPE_MASK;
+			if (shift != 0) {
+				final int rshift = STRIPE_WIDTH - shift;
+				final int astripes = (a.getWidth() - 1) / STRIPE_WIDTH - xOffset / STRIPE_WIDTH;
+				final int bstripes = (b.getWidth() - 1) / STRIPE_WIDTH + 1;
+				if (bstripes > astripes) { /* zig-zag .. zig */
+					for (int i = 0; i < astripes; i++) {
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] << shift);
+						}
+						aEntry += a.getHeight();
+						aEnd += a.getHeight();
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] >>> rshift);
+						}
+						bEntry += b.getHeight();
+					}
+					for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+						a.bits[ap] &= ~(b.bits[bp] << shift);
+					}
+				} else { /* zig-zag */
+					for (int i = 0; i < bstripes; i++) {
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] << shift);
+						}
+						aEntry += a.getHeight();
+						aEnd += a.getHeight();
+						for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] >>> rshift);
+						}
+						bEntry += b.getHeight();
+					}
+				}
+			} else { /* the stripes line up */
+				final int stripes = (Math.min(b.getWidth(), a.getWidth() - xOffset) - 1) / STRIPE_WIDTH + 1;
+				for (int i = 0; i < stripes; i++) {
+					for (int ap = aEntry, bp = bEntry; ap < aEnd; ap++, bp++) {
+						a.bits[ap] &= ~b.bits[bp];
+					}
+					aEntry += a.getHeight();
+					aEnd += a.getHeight();
+					bEntry += b.getHeight();
+				}
+			}
+		} else {
+			// Look at it from the other side: the position of a relative to b.
+			final int axOffset = -xOffset;
+			final int ayOffset = -yOffset;
+			int bEntry = b.getHeight() * (axOffset / STRIPE_WIDTH);
+			int bEnd;
+			int aEntry;
+			if (ayOffset >= 0) {
+				bEntry += ayOffset;
+				bEnd = bEntry + Math.min(a.getHeight(), b.getHeight() - ayOffset);
+				aEntry = 0;
+			} else {
+				bEnd = bEntry + Math.min(a.getHeight() + ayOffset, b.getHeight());
+				aEntry = -ayOffset;
+			}
+			final int shift = axOffset & STRIPE_MASK;
+			if (shift != 0) {
+				final int rshift = STRIPE_WIDTH - shift;
+				final int bstripes = (b.getWidth() - 1) / STRIPE_WIDTH - axOffset / STRIPE_WIDTH;
+				final int astripes = (a.getWidth() - 1) / STRIPE_WIDTH + 1;
+				if (astripes > bstripes) { /* zig-zag .. zig */
+					for (int i = 0; i < bstripes; i++) {
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] >>> shift);
+						}
+						bEntry += b.getHeight();
+						bEnd += b.getHeight();
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] << rshift);
+						}
+						aEntry += a.getHeight();
+					}
+					for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+						a.bits[ap] &= ~(b.bits[bp] >>> shift);
+					}
+				} else { /* zig-zag */
+					for (int i = 0; i < astripes; i++) {
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] >>> shift);
+						}
+						bEntry += b.getHeight();
+						bEnd += b.getHeight();
+						for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+							a.bits[ap] &= ~(b.bits[bp] << rshift);
+						}
+						aEntry += a.getHeight();
+					}
+				}
+			} else { /* the stripes line up */
+				final int stripes = (Math.min(a.getWidth(), b.getWidth() - axOffset) - 1) / STRIPE_WIDTH + 1;
+				for (int i = 0; i < stripes; i++) {
+					for (int ap = aEntry, bp = bEntry; bp < bEnd; ap++, bp++) {
+						a.bits[ap] &= ~b.bits[bp];
+					}
+					bEntry += b.getHeight();
+					bEnd += b.getHeight();
+					aEntry += a.getHeight();
+				}
+			}
+		}
 	}
 
 	/**

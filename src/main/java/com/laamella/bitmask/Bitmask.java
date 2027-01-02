@@ -52,8 +52,8 @@ public final class Bitmask implements Serializable {
 	private static final long ALL_BITS_SET = ~0L;
 
 	private final int w, h;
-	// Storage is column by column.
-	private final long[] bits;
+	// Storage is column by column. BitmaskModifier uses it too.
+	final long[] bits;
 
 	/**
 	 * Creates a Bitmask of width w and height h, where w and h must both be
