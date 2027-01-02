@@ -50,18 +50,18 @@ public class BitmaskModifierTest {
     }
 
     @Test
-    void testCopyConstructorCreatesEqualBitmasks() {
+    void testCopyCreatesEqualBitmasks() {
         final String pattern = readStringResource("/test_pattern.txt");
         final Bitmask bitmask = BitmaskFactory.createBitmaskFromAsciiArt(pattern, 'o');
-        final Bitmask bitmask2 = new Bitmask(bitmask);
+        final Bitmask bitmask2 = bitmask.copy();
         assertEquals(bitmask.toString(), bitmask2.toString());
     }
 
     @Test
-    void testCopyConstructorDoesNotShareData() {
+    void testCopyDoesNotShareData() {
         final String pattern = readStringResource("/test_pattern.txt");
         final Bitmask bitmask = BitmaskFactory.createBitmaskFromAsciiArt(pattern, 'o');
-        final Bitmask bitmask2 = new Bitmask(bitmask);
+        final Bitmask bitmask2 = bitmask.copy();
         bitmask.setBit(0, 0);
         assertNotEquals(bitmask.toString(), bitmask2.toString());
     }
