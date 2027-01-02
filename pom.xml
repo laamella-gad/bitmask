@@ -90,14 +90,6 @@
         </plugins>
     </build>
 
-    <distributionManagement>
-        <repository>
-            <id>bintray-laamella-gad-com.laamella</id>
-            <name>laamella-gad-com.laamella</name>
-            <url>https://api.bintray.com/maven/laamella-gad/com.laamella/bitmask/</url>
-        </repository>
-    </distributionManagement>
-
     <scm>
         <connection>scm:git:git@github.com:laamella-gad/bitmask.git</connection>
         <developerConnection>scm:git:git@github.com:laamella-gad/bitmask.git</developerConnection>
