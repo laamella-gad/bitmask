@@ -647,11 +647,10 @@ public final class Bitmask implements Serializable {
 	 * {@inheritDoc}
 	 */
 	public boolean equals(final @Nullable Object obj) {
-		if (!(obj instanceof Bitmask)) {
+		if (!(obj instanceof Bitmask otherBitmask)) {
 			return false;
 		}
-		final Bitmask otherBitmask = (Bitmask) obj;
-		if (w != otherBitmask.w || h != otherBitmask.h) {
+        if (w != otherBitmask.w || h != otherBitmask.h) {
 			return false;
 		}
 		for (int i = 0; i < bits.length; i++) {

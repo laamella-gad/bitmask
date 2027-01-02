@@ -2,6 +2,8 @@ package com.laamella.bitmask;
 
 import org.opentest4j.AssertionFailedError;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.net.URISyntaxException;
@@ -13,6 +15,14 @@ class Tools {
         try {
             return Files.readString(Path.of(Tools.class.getResource(resourceName).toURI()));
         } catch (final IOException | URISyntaxException e) {
+            throw new AssertionFailedError(e.getMessage());
+        }
+    }
+
+    static BufferedImage readImageResource(final String resourceName) {
+        try {
+            return ImageIO.read(Tools.class.getResource(resourceName));
+        } catch (final IOException e) {
             throw new AssertionFailedError(e.getMessage());
         }
     }

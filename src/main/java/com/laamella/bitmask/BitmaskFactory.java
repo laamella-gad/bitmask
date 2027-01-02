@@ -62,13 +62,13 @@ public final class BitmaskFactory {
 
 	/**
 	 * Create a bitmask with bits set for every pixel in the image that does not
-	 * exactly match the color key. Only red, green and blue are compared. Alpha
+	 * exactly match the colour key. Only red, green and blue are compared. Alpha
 	 * is ignored.
 	 * 
 	 * @param image
 	 *            source image.
 	 * @param key
-	 *            the color which is used in the image to indicate transparency.
+	 *            the colour which is used in the image to indicate transparency.
 	 * @return a new bitmask for the source image.
 	 */
 	public static Bitmask createBitmaskFromColorKey(final BufferedImage image, final Color key) {
